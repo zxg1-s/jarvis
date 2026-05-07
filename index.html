@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JARVIS Interface</title>
+  <style>
+    :root{
+      --bg:#03050a;
+      --panel:rgba(9,14,22,.94);
+      --panel2:rgba(14,20,31,.96);
+      --line:rgba(45,226,255,.18);
+      --cyan:#2de2ff;
+      --cyan2:#66f2ff;
+      --text:#dcecff;
+      --muted:#7f93ad;
+      --good:#48f7a3;
+      --warn:#ff6f6f;
+      --shadow:0 0 40px rgba(45,226,255,.12);
+      --radius:22px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Segoe UI,system-ui,Arial,sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(45,226,255,.08), transparent 24%),
+        radial-gradient(circle at 80% 20%, rgba(45,226,255,.06), transparent 18%),
+        radial-gradient(circle at 50% 100%, rgba(45,226,255,.08), transparent 30%),
+        linear-gradient(180deg,#04070d 0%,#020307 100%);
+      color:var(--text);
+      overflow:hidden;
+    }
+
+    .bgGrid{
+      position:fixed; inset:0;
+      background-image:
+        linear-gradient(rgba(45,226,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(45,226,255,.04) 1px, transparent 1px);
+      background-size:48px 48px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 100%);
+      opacity:.5;
+      pointer-events:none;
+    }
+
+    .wrap{
+      min-height:100%;
+      display:grid;
+      place-items:center;
+      padding:18px;
+      position:relative;
+      z-index:1;
+    }
+
+    .app{
+      width:min(1160px, 98vw);
+      height:min(780px, 96vh);
+      display:grid;
+      grid-template-columns: 1.25fr .95fr;
+      gap:18px;
+    }
+
+    .panel{
+      background:linear-gradient(180deg, rgba(11,16,24,.98), rgba(5,8,13,.98));
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow), inset 0 0 40px rgba(0,0,0,.28);
+      backdrop-filter: blur(10px);
+      overflow:hidden;
+    }
+
+    .main{
+      display:flex;
+      flex-direction:column;
+      padding:22px;
+      gap:18px;
+      position:relative;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:14px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+
+    .orbMini{
+      width:16px;height:16px;border-radius:50%;
+      background:var(--cyan);
+      box-shadow:0 0 16px var(--cyan);
+      animation:miniPulse 1.8s infinite ease-in-out;
+    }
+
+    @keyframes miniPulse{
+      0%,100%{transform:scale(1); opacity:.75}
+      50%{transform:scale(1.35); opacity:1}
+    }
+
+    .title{
+      font-size:34px;
+      margin:0;
+      letter-spacing:.6px;
+      color:var(--cyan);
+      text-shadow:0 0 18px rgba(45,226,255,.15);
+    }
+
+    .subtitle{
+      color:var(--muted);
+      font-size:13px;
+      margin-top:2px;
+    }
+
+    .topActions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    button, .chip, select, input[type="text"]{
+      font:inherit;
+    }
+
+    .btn{
+      border:none;
+      border-radius:14px;
+      padding:11px 14px;
+      background:linear-gradient(180deg, rgba(45,226,255,.96), rgba(20,153,187,.96));
+      color:#031018;
+      font-weight:800;
+      cursor:pointer;
+      transition:.2s transform, .2s filter;
+    }
+
+    .btn:hover{transform:translateY(-1px); filter:brightness(1.05)}
+    .btn.secondary{
+      background:#101823;
+      color:var(--text);
+      border:1px solid rgba(45,226,255,.18);
+    }
+
+    .hero{
+      display:grid;
+      grid-template-columns: 270px 1fr;
+      gap:18px;
+      align-items:center;
+    }
+
+    .coreWrap{
+      display:grid;
+      place-items:center;
+      position:relative;
+      padding:20px 0;
+    }
+
+    .ring{
+      position:absolute;
+      border-radius:50%;
+      border:1px solid rgba(45,226,255,.16);
+      animation:spin 14s linear infinite;
+    }
+
+    .ring.r1{width:250px;height:250px}
+    .ring.r2{width:310px;height:310px; animation-duration:22s; animation-direction:reverse}
+    .ring.r3{width:372px;height:372px; animation-duration:33s}
+
+    @keyframes spin{from{transform:rotate(0)} to{transform:rotate(360deg)}}
+
+    .core{
+      width:190px;height:190px;border-radius:50%;
+      background:
+        radial-gradient(circle at 30% 30%, #d8ffff 0%, #86f8ff 12%, #2de2ff 26%, #0c9fbe 45%, #05202b 72%, #010408 100%);
+      box-shadow:
+        0 0 22px rgba(45,226,255,.38),
+        0 0 72px rgba(45,226,255,.18),
+        inset 0 0 26px rgba(255,255,255,.06);
+      position:relative;
+      animation:corePulse 2.3s infinite ease-in-out;
+      --intensityGlow: 70px;
+    }
+
+    .core::before{
+      content:"";
+      position:absolute; inset:15%;
+      border-radius:50%;
+      border:1px solid rgba(255,255,255,.15);
+    }
+
+    .core::after{
+      content:"";
+      position:absolute; inset:25%;
+      border-radius:50%;
+      background:radial-gradient(circle, rgba(255,255,255,.28), transparent 62%);
+      filter:blur(1px);
+    }
+
+    @keyframes corePulse{
+      0%,100%{transform:scale(1); box-shadow:0 0 22px rgba(45,226,255,.38), 0 0 72px rgba(45,226,255,.18), inset 0 0 26px rgba(255,255,255,.06)}
+      50%{transform:scale(1.04); box-shadow:0 0 calc(24px + var(--intensityGlow)) rgba(45,226,255,.45), 0 0 calc(70px + var(--intensityGlow)) rgba(45,226,255,.18), inset 0 0 26px rgba(255,255,255,.08)}
+    }
+
+    .telemetry{
+      display:grid;
+      gap:12px;
+    }
+
+    .statusCard{
+      padding:16px;
+      border-radius:18px;
+      background:linear-gradient(180deg, rgba(8,12,18,.95), rgba(9,16,24,.95));
+      border:1px solid rgba(45,226,255,.12);
+    }
+
+    .statusLine{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+    }
+
+    .status{
+      font-size:18px;
+      color:var(--cyan2);
+    }
+
+    .badge{
+      padding:6px 10px;
+      border-radius:999px;
+      background:rgba(72,247,163,.12);
+      color:var(--good);
+      border:1px solid rgba(72,247,163,.22);
+      font-size:12px;
+      letter-spacing:.3px;
+      text-transform:uppercase;
+    }
+
+    .meter{
+      height:10px;
+      border-radius:999px;
+      background:#0a111a;
+      border:1px solid rgba(45,226,255,.12);
+      overflow:hidden;
+    }
+
+    .meter > div{
+      height:100%;
+      width:64%;
+      background:linear-gradient(90deg, rgba(45,226,255,.4), rgba(45,226,255,.95));
+      box-shadow:0 0 18px rgba(45,226,255,.3);
+      transition:width .25s ease;
+    }
+
+    .log{
+      flex:1;
+      min-height:0;
+      background:#050a11;
+      border:1px solid rgba(45,226,255,.12);
+      border-radius:18px;
+      padding:14px;
+      overflow:auto;
+      white-space:pre-wrap;
+      line-height:1.45;
+      box-shadow:inset 0 0 24px rgba(0,0,0,.22);
+    }
+
+    .promptRow{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:10px;
+    }
+
+    input[type="text"]{
+      width:100%;
+      border-radius:14px;
+      padding:14px 15px;
+      background:#0a111a;
+      border:1px solid rgba(45,226,255,.18);
+      color:var(--text);
+      outline:none;
+    }
+
+    input[type="text"]:focus{
+      border-color:rgba(45,226,255,.45);
+      box-shadow:0 0 0 3px rgba(45,226,255,.08);
+    }
+
+    .menu{
+      display:flex;
+      flex-direction:column;
+      padding:18px;
+      overflow:auto;
+    }
+
+    .menuHeader{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:12px;
+      margin-bottom:10px;
+    }
+
+    .menuTitle{
+      margin:0;
+      font-size:30px;
+      color:var(--cyan);
+    }
+
+    .menuSub{
+      color:var(--muted);
+      font-size:13px;
+      margin-top:5px;
+    }
+
+    .section{
+      margin-top:16px;
+      padding-top:14px;
+      border-top:1px solid rgba(45,226,255,.1);
+    }
+
+    .section h3{
+      margin:0 0 6px;
+      color:var(--cyan);
+      font-size:18px;
+    }
+
+    .section p{
+      margin:0 0 12px;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    label{
+      display:block;
+      margin:11px 0 6px;
+      font-size:14px;
+      color:var(--text);
+    }
+
+    select, input[type="range"]{
+      width:100%;
+    }
+
+    select{
+      background:#0a111a;
+      color:var(--text);
+      border:1px solid rgba(45,226,255,.18);
+      border-radius:12px;
+      padding:12px;
+      outline:none;
+    }
+
+    input[type="range"]{
+      accent-color:var(--cyan);
+    }
+
+    .row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      color:var(--muted);
+      font-size:14px;
+      margin-top:4px;
+    }
+
+    .toggle{
+      margin-top:10px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:14px;
+      padding:12px;
+      border-radius:14px;
+      background:#0a111a;
+      border:1px solid rgba(45,226,255,.14);
+    }
+
+    .switch{
+      width:52px;height:28px;border-radius:999px;
+      background:#212833;
+      position:relative;
+      cursor:pointer;
+      flex:none;
+    }
+
+    .switch .knob{
+      width:22px;height:22px;border-radius:50%;
+      background:#fff;
+      position:absolute; top:3px; left:3px;
+      transition:.2s ease;
+    }
+
+    .switch.on{background:rgba(45,226,255,.35)}
+    .switch.on .knob{left:27px}
+
+    .quickGrid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:10px;
+    }
+
+    .chip{
+      padding:10px 12px;
+      border-radius:14px;
+      background:#0a111a;
+      border:1px solid rgba(45,226,255,.14);
+      color:var(--text);
+      cursor:pointer;
+      text-align:center;
+      user-select:none;
+      transition:.18s ease;
+    }
+
+    .chip:hover{border-color:rgba(45,226,255,.34); transform:translateY(-1px)}
+    .hint{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:8px;
+    }
+
+    .spark{
+      position:absolute;
+      width:4px;height:4px;border-radius:50%;
+      background:var(--cyan);
+      box-shadow:0 0 14px var(--cyan);
+      opacity:.2;
+      animation:float 6s linear infinite;
+    }
+
+    @keyframes float{
+      from{transform:translateY(0) scale(1); opacity:0}
+      10%{opacity:.85}
+      90%{opacity:.85}
+      to{transform:translateY(-340px) scale(.7); opacity:0}
+    }
+
+    .menuBtn{
+      display:none;
+    }
+
+    @media (max-width: 980px){
+      body{overflow:auto}
+      .app{
+        grid-template-columns:1fr;
+        height:auto;
+        min-height:100vh;
+      }
+      .menu{
+        position:fixed;
+        top:14px; right:14px; bottom:14px;
+        width:min(410px, 92vw);
+        transform:translateX(112%);
+        transition:transform .25s ease;
+        z-index:20;
+      }
+      .menu.open{transform:translateX(0)}
+      .menuBtn{display:inline-flex}
+      .hero{grid-template-columns:1fr; justify-items:center}
+      .main{min-height:calc(100vh - 28px)}
+      .promptRow{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="bgGrid"></div>
+
+  <div class="wrap">
+    <div class="app">
+      <div class="panel main">
+        <div class="topbar">
+          <div>
+            <div class="brand">
+              <div class="orbMini"></div>
+              <div>
+                <h1 class="title">JARVIS</h1>
+                <div class="subtitle">Personal assistant interface — online, sir.</div>
+              </div>
+            </div>
+          </div>
+          <div class="topActions">
+            <button class="btn secondary menuBtn" id="openMenuBtn">Settings</button>
+            <button class="btn secondary" id="scanBtn">System Scan</button>
+            <button class="btn secondary" id="clearBtn">Clear</button>
+          </div>
+        </div>
+
+        <div class="hero">
+          <div class="coreWrap">
+            <div class="ring r1"></div>
+            <div class="ring r2"></div>
+            <div class="ring r3"></div>
+            <div class="core" id="core"></div>
+          </div>
+
+          <div class="telemetry">
+            <div class="statusCard">
+              <div class="statusLine">
+                <div class="status" id="status">Good day, sir.</div>
+                <div class="badge" id="modeBadge">Ready</div>
+              </div>
+              <div class="meter"><div id="meterFill"></div></div>
+              <div class="hint" id="telemetryText">Voice engine stable. Waiting for instruction.</div>
+            </div>
+
+            <div class="statusCard">
+              <div class="row">
+                <span>Cognitive level</span>
+                <span id="intLabel">Balanced</span>
+              </div>
+              <div class="row">
+                <span>Response length</span>
+                <span id="lenLabel">Moderate</span>
+              </div>
+              <div class="row">
+                <span>Voice speed</span>
+                <span id="speedLabel">50</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="promptRow">
+          <input type="text" id="input" placeholder="Type a command, sir..." />
+          <button class="btn" id="sendBtn">Send</button>
+        </div>
+
+        <div class="controls">
+          <button class="btn" id="listenBtn">Listen</button>
+          <button class="btn secondary" id="speakBtn">Speak Last</button>
+          <button class="btn secondary" id="demoBtn">Demo Reply</button>
+        </div>
+
+        <div class="log" id="log">Jarvis: Online and awaiting your command, sir.</div>
+      </div>
+
+      <aside class="panel menu" id="menu">
+        <div class="menuHeader">
+          <div>
+            <h2 class="menuTitle">SETH Settings</h2>
+            <div class="menuSub">Control intelligence, voice, and core visualization.</div>
+          </div>
+          <button class="btn secondary menuBtn" id="closeMenuBtn">Close</button>
+        </div>
+
+        <div class="section">
+          <h3>Intelligence</h3>
+          <p>Control cognitive sophistication and analytical depth.</p>
+          <label for="intelligence">Cognitive Level</label>
+          <div class="row"><span></span><span id="intelligenceText">Balanced</span></div>
+          <input type="range" id="intelligence" min="0" max="100" value="58" />
+        </div>
+
+        <div class="section">
+          <h3>Voice Configuration</h3>
+          <p>Configure voice output settings.</p>
+          <label for="voiceSelect">Voice Selection</label>
+          <select id="voiceSelect"></select>
+
+          <div class="toggle">
+            <span>Auto-speak responses</span>
+            <div class="switch on" id="autoSpeakSwitch"><div class="knob"></div></div>
+          </div>
+
+          <label for="speed">Voice Speed</label>
+          <div class="row"><span></span><span id="speedValue">50</span></div>
+          <input type="range" id="speed" min="0" max="100" value="50" />
+
+          <label for="pitch">Voice Pitch</label>
+          <div class="row"><span></span><span id="pitchValue">50</span></div>
+          <input type="range" id="pitch" min="0" max="100" value="50" />
+        </div>
+
+        <div class="section">
+          <h3>Response Configuration</h3>
+          <p>Control answer length and detail.</p>
+          <label for="answerLen">Answer Length</label>
+          <div class="row"><span></span><span id="answerLenText">Moderate</span></div>
+          <input type="range" id="answerLen" min="0" max="100" value="50" />
+        </div>
+
+        <div class="section">
+          <h3>Consciousness</h3>
+          <p>Calibrate core UI visualization.</p>
+          <label for="intensity">Intensity</label>
+          <div class="row"><span></span><span id="intensityValue">100</span></div>
+          <input type="range" id="intensity" min="0" max="100" value="100" />
+        </div>
+
+        <div class="section">
+          <h3>Quick Commands</h3>
+          <p>Tap one to impress your friends immediately.</p>
+          <div class="quickGrid">
+            <div class="chip" data-cmd="hello">Greeting</div>
+            <div class="chip" data-cmd="time">Time</div>
+            <div class="chip" data-cmd="date">Date</div>
+            <div class="chip" data-cmd="joke">Joke</div>
+            <div class="chip" data-cmd="status">Status</div>
+            <div class="chip" data-cmd="name">Identity</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const el = id => document.getElementById(id);
+    const log = el('log');
+    const status = el('status');
+    const telemetryText = el('telemetryText');
+    const modeBadge = el('modeBadge');
+    const meterFill = el('meterFill');
+    const core = el('core');
+    const menu = el('menu');
+
+    const input = el('input');
+    const sendBtn = el('sendBtn');
+    const listenBtn = el('listenBtn');
+    const speakBtn = el('speakBtn');
+    const demoBtn = el('demoBtn');
+    const clearBtn = el('clearBtn');
+    const scanBtn = el('scanBtn');
+
+    const openMenuBtn = el('openMenuBtn');
+    const closeMenuBtn = el('closeMenuBtn');
+
+    const intelligence = el('intelligence');
+    const answerLen = el('answerLen');
+    const speed = el('speed');
+    const pitch = el('pitch');
+    const intensity = el('intensity');
+    const voiceSelect = el('voiceSelect');
+    const autoSpeakSwitch = el('autoSpeakSwitch');
+
+    const intLabel = el('intLabel');
+    const lenLabel = el('lenLabel');
+    const speedLabel = el('speedLabel');
+    const intelligenceText = el('intelligenceText');
+    const answerLenText = el('answerLenText');
+    const speedValue = el('speedValue');
+    const pitchValue = el('pitchValue');
+    const intensityValue = el('intensityValue');
+
+    let voices = [];
+    let lastReply = '';
+    let autoSpeak = true;
+    let recognition = null;
+    let scanTimer = null;
+
+    function addLog(who, text) {
+      log.textContent += `\n${who}: ${text}`;
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function setStatus(text, mode='Ready') {
+      status.textContent = text;
+      modeBadge.textContent = mode;
+    }
+
+    function pickLabel(v, labels) {
+      const n = +v;
+      return n < 34 ? labels[0] : n < 67 ? labels[1] : labels[2];
+    }
+
+    function updateUI() {
+      const i = +intelligence.value;
+      const l = +answerLen.value;
+      const s = +speed.value;
+      const p = +pitch.value;
+      const c = +intensity.value;
+
+      const intText = pickLabel(i, ['Simple', 'Balanced', 'Genius']);
+      const lenText = pickLabel(l, ['Brief', 'Moderate', 'Detailed']);
+
+      intLabel.textContent = intText;
+      intelligenceText.textContent = intText;
+      lenLabel.textContent = lenText;
+      answerLenText.textContent = lenText;
+      speedLabel.textContent = s;
+      speedValue.textContent = s;
+      pitchValue.textContent = p;
+      intensityValue.textContent = c;
+
+      const glow = 20 + (c * 0.9);
+      core.style.setProperty('--intensityGlow', glow + 'px');
+      meterFill.style.width = Math.max(20, Math.min(100, i + 20)) + '%';
+    }
+
+    function loadVoices() {
+      voices = speechSynthesis.getVoices();
+      voiceSelect.innerHTML = '';
+      voices.forEach((v, idx) => {
+        const o = document.createElement('option');
+        o.value = idx;
+        o.textContent = `${v.name} (${v.lang})`;
+        voiceSelect.appendChild(o);
+      });
+      const preferred = voices.findIndex(v => /alloy|aria|samantha|david|google us english/i.test(v.name));
+      if (preferred >= 0) voiceSelect.value = preferred;
+    }
+
+    function speak(text) {
+      const u = new SpeechSynthesisUtterance(text);
+      const v = voices[+voiceSelect.value];
+      if (v) u.voice = v;
+      u.rate = 0.72 + (+speed.value / 100) * 0.9;
+      u.pitch = 0.55 + (+pitch.value / 100) * 0.9;
+      u.volume = 1;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    }
+
+    function shortify(text) {
+      const l = +answerLen.value;
+      if (l < 34) return text.split('.').slice(0, 1).join('.') + '.';
+      if (l < 67) return text;
+      return text + ' I can also expand this into a more advanced command system.';
+    }
+
+    function makeReply(text) {
+      const t = text.toLowerCase();
+      const name = 'sir';
+      const i = +intelligence.value;
+
+      let reply = `Understood, ${name}.`;
+
+      if (t.includes('hello') || t.includes('hi')) reply = `Good day, ${name}. How may I assist?`;
+      else if (t.includes('time')) reply = `The current time is ${new Date().toLocaleTimeString()}, ${name}.`;
+      else if (t.includes('date')) reply = `Today is ${new Date().toLocaleDateString()}, ${name}.`;
+      else if (t.includes('name')) reply = `I am JARVIS, your assistant, ${name}.`;
+      else if (t.includes('joke')) reply = `I would tell you a construction joke, ${name}, but I am still working on building it.`;
+      else if (t.includes('status')) reply = `Core stable. Voice systems active. All visuals nominal, ${name}.`;
+      else if (t.includes('scan')) reply = `Performing diagnostics now, ${name}. All systems are within acceptable limits.`;
+      else if (t.includes('weather')) reply = `I cannot fetch live weather without an API, but I can build that in later, ${name}.`;
+      else if (i < 34) reply = `Received, ${name}.`;
+      else if (i < 67) reply = `I heard: ${text}.`;
+      else reply = `Command received, ${name}. You said: ${text}. I am ready to adapt this into a smarter system.`;
+
+      return shortify(reply);
+    }
+
+    function runCommand(text) {
+      if (!text) return;
+      addLog('You', text);
+      lastReply = makeReply(text);
+      addLog('Jarvis', lastReply);
+      setStatus('Responding, sir.', 'Active');
+      if (autoSpeak) speak(lastReply);
+      setTimeout(() => setStatus('Ready, sir.', 'Ready'), 650);
+    }
+
+    function systemScan() {
+      if (scanTimer) return;
+      const steps = [
+        'Initializing diagnostics...',
+        'Scanning voice engine...',
+        'Analyzing UI telemetry...',
+        'Checking response core...',
+        'Scanning memory buffers...',
+        'Verifying command channel...',
+        'Diagnostics complete. All systems nominal, sir.'
+      ];
+      let i = 0;
+      modeBadge.textContent = 'Scan';
+      telemetryText.textContent = steps[0];
+      addLog('Jarvis', 'System scan initiated, sir.');
+      scanTimer = setInterval(() => {
+        telemetryText.textContent = steps[i];
+        meterFill.style.width = (25 + i * 10) + '%';
+        if (i >= steps.length - 1) {
+          clearInterval(scanTimer);
+          scanTimer = null;
+          setStatus('Ready, sir.', 'Ready');
+          speak(steps[steps.length - 1]);
+        }
+        i++;
+      }, 700);
+    }
+
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR) {
+      recognition = new SR();
+      recognition.lang = 'en-US';
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => setStatus('Listening, sir.', 'Mic');
+      recognition.onend = () => setStatus('Ready, sir.', 'Ready');
+      recognition.onerror = () => setStatus('Speech input error, sir.', 'Error');
+      recognition.onresult = e => runCommand(e.results[0][0].transcript.trim());
+    } else {
+      listenBtn.disabled = true;
+    }
+
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => runCommand(chip.dataset.cmd));
+    });
+
+    autoSpeakSwitch.addEventListener('click', () => {
+      autoSpeak = !autoSpeak;
+      autoSpeakSwitch.classList.toggle('on', autoSpeak);
+    });
+
+    [intelligence, answerLen, speed, pitch, intensity].forEach(x => x.addEventListener('input', updateUI));
+
+    sendBtn.onclick = () => {
+      runCommand(input.value.trim());
+      input.value = '';
+      input.focus();
+    };
+
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') sendBtn.click();
+    });
+
+    listenBtn.onclick = () => recognition && recognition.start();
+    speakBtn.onclick = () => lastReply && speak(lastReply);
+    demoBtn.onclick = () => runCommand('Give me a status update');
+    clearBtn.onclick = () => { log.textContent = 'Jarvis: Log cleared, sir.'; lastReply = ''; };
+    scanBtn.onclick = systemScan;
+
+    openMenuBtn.onclick = () => menu.classList.add('open');
+    closeMenuBtn.onclick = () => menu.classList.remove('open');
+
+    speechSynthesis.onvoiceschanged = loadVoices;
+    loadVoices();
+    updateUI();
+
+    function sparkLoop() {
+      const s = document.createElement('div');
+      s.className = 'spark';
+      s.style.left = Math.random() * 100 + '%';
+      s.style.bottom = '0px';
+      s.style.animationDuration = (4 + Math.random() * 4) + 's';
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 8500);
+    }
+    setInterval(sparkLoop, 420);
+  </script>
+</body>
+</html>
